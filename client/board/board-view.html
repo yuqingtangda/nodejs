@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>게시글 보기</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body>
+    <div id="app">
+        <div style="margin: 20px">
+            <table>
+                <tr>
+                    <th>번호</th>
+                    <td>{{info.boardNo}}</td>
+                </tr>
+                <tr>
+                    <th>제목</th>
+                    <td>{{info.title}}</td>
+                </tr>
+                <tr>
+                    <th>작성자</th>
+                    <td>{{info.userId}}</td>
+                </tr>
+                <tr>
+                    <th>조회수</th>
+                    <td>{{info.cnt}}</td>
+                </tr>
+                <tr>
+                    <th>작성일</th>
+                    <td>{{info.cDateTime}}</td>
+                </tr>
+                <tr>
+                    <th>내용</th>
+                    <td>{{info.contents}}</td>
+                </tr>
+            </table>
+            <hr>
+            <button @click="fnRemove(info.boardNo)">삭제</button>
+            <a href="javascript:;" @click="fnEdit(info.boardNo)"><button >수정</button></a>           
+        </div>
+    </div>
+</body>
+</html>
+
+<script>
+    const app = Vue.createApp({
+        data() {
+            return {
+                boardNo: "",
+                info: {}  
+            };
+        },
+        methods: {
+            fnGetInfo: function () {
+                let self = this;
+                fetch("http://localhost:3000/board/" + self.boardNo)
+                    .then(res => res.json())
+                    .then(data => {
+                        console.log(data);
+                        self.info = data.info || {};  
+                    })
+            },
+            fnRemove: function (boardNo) {
+                let self = this;
+                if(!confirm("정말 삭제?")){
+                    return;
+                }
+                fetch("http://localhost:3000/board/"+boardNo, {
+                    method : "DELETE"
+                })
+                    .then(res => res.json())
+                    .then(data => {
+                        alert("삭제 됨!");
+                        location.href = "board-list.html";  
+                    })
+            },
+        
+          fnEdit : function(boardNo) {
+                location.href = "board-edit.html?boardNo="+boardNo;
+            }
+        }, // methods         
+        mounted() {
+            let self = this;
+            const queryParams = new URLSearchParams(window.location.search);
+            self.boardNo = queryParams.get('boardNo') || ''; 
+            console.log(self.boardNo);
+            self.fnGetInfo();
+        }
+    });
+
+    app.mount('#app');
+</script>

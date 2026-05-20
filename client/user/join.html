@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>회원가입</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body>
+    <div id="app">
+        <div>
+            <label>아이디 : <input v-model="info.userId"></label>  
+        </div>
+        <div>
+            <label>비밀번호 : <input v-model="info.pwd" type="password"></label>  
+        </div>
+        <div>
+            <label>비밀번호 확인 : <input v-model="info.pwdConfirm" type="password"></label> 
+        </div>
+        <div>
+            <label>이름 : <input v-model="info.userName"></label> 
+        </div>
+        <div>
+            <button @click="fnJoin">회원가입</button>
+        </div>
+    </div>
+</body>
+</html>
+
+<script>
+    const app = Vue.createApp({
+        data() {
+            return {
+                info: {
+                    userId: "",
+                    pwd: "",
+                    pwdConfirm: "",
+                    userName: ""
+                }
+            };
+        },
+        methods: {
+            fnJoin: function () {  
+                let self = this;
+
+                if(self.info.pwd !== self.info.pwdConfirm){
+                    alert("비밀번호가 일치하지 않습니다!");
+                    return;
+                }
+
+                fetch("http://localhost:3000/user/join", {
+                    method: "POST",
+                    headers: {
+                        "Content-type": "application/json"
+                    },
+                    body: JSON.stringify(self.info)
+                })
+                .then(res => res.json())
+                .then(data => {
+                    alert("회원가입되었습니다!");
+                    location.href = "login.html";
+                })
+            }
+        },
+        mounted() {
+            let self = this;
+        }
+    });
+
+    app.mount('#app');
+</script>

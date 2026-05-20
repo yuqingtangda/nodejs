@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        table, tr, td, th{
+            border : 1px solid black;
+            border-collapse: collapse;
+            padding : 5px 10px;
+            text-align: center;
+        }
+        th{
+            background-color: beige;
+        }
+        tr:nth-child(even){
+            background-color: azure;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div>
+            <label>제목 : <input v-model="info.title"></label>
+        </div>
+        <div>
+            <label>내용 : <input v-model="info.contents"></label>
+        </div>
+        <div>
+            <button @click="fnAdd">저장</button>
+        </div>
+    </div>
+</body>
+</html>
+
+<script>
+    const app = Vue.createApp({
+        data() {
+            return {
+                info : {
+                    boardNo : "",
+                    title : "",
+                    contents : "",
+                    userId : "test"  
+                }
+            };
+        },
+        methods: {
+            fnAdd : function(){
+                let self = this;
+                fetch("http://localhost:3000/board/", {
+                    method : "POST",
+                    headers : {
+                        "Content-type" : "application/json"
+                    },
+                    body : JSON.stringify(self.info)
+                })
+                    .then(res => res.json())
+                    .then(data => {
+                        alert("저장되었습니다!");
+                        location.href = "board-list.html";
+                    })
+            }
+        },
+        mounted() {
+            let self = this;
+        }
+    });
+
+    app.mount('#app');
+</script>
